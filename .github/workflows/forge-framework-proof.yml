@@ -1,0 +1,58 @@
+name: Forge Framework Proof
+
+on:
+  push:
+    branches: [forge-framework-proof]
+  workflow_dispatch:
+
+jobs:
+  vite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Scaffold Vite React
+        run: npm create vite@latest vite-proof -- --template react --no-interactive
+      - name: Install Vite dependencies
+        working-directory: vite-proof
+        run: npm install
+      - name: Build Vite
+        working-directory: vite-proof
+        run: npm run build
+      - name: Prove artifact
+        run: test -f vite-proof/dist/index.html
+
+  nextjs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Scaffold Next.js
+        run: npx create-next-app@latest next-proof --yes --use-npm --disable-git
+      - name: Build Next.js
+        working-directory: next-proof
+        run: npm run build
+      - name: Prove artifact
+        run: test -d next-proof/.next
+
+  expo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Scaffold Expo
+        run: npx create-expo-app@latest expo-proof --template blank --yes
+      - name: Install Expo web dependencies
+        working-directory: expo-proof
+        run: npx expo install react-dom react-native-web @expo/metro-runtime
+      - name: Export Expo web
+        working-directory: expo-proof
+        run: npx expo export --platform web
+      - name: Prove artifact
+        run: test -f expo-proof/dist/index.html
